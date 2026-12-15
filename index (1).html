@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>VEXA AI</title>
+<meta name="claude:search" content="VEXA AI, siyah sarı temalı Türkçe yapay zeka sohbet uygulaması. Kullanıcı sohbet eder, kod yazdırır ve sohbetlerini kaydeder. Claude benzeri sade bir sohbet arayüzüne sahiptir.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&display=swap">
+<style>
+:root{--ff:"EB Garamond","Times New Roman",Times,Georgia,serif;--bg:#1a1a1a;--fg:#f4f1c8;--mut:#a9a688;--card:#242424;--bd:#3d3b22;--ac:#fff740;--acf:#1a1a1a;--code:#0e0e0e;--codef:#fff8a0;color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{-webkit-tap-highlight-color:transparent;outline:none}
+button:active{opacity:.8}
+textarea:focus{border-color:var(--ac)}
+.brand{display:flex;align-items:center;gap:10px}
+.lg{width:40px;height:40px;border-radius:10px;display:block}
+h1{letter-spacing:.1em}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:18px/1.5 var(--ff);display:flex;flex-direction:column;max-width:760px;margin:0 auto}
+header{padding:14px 16px 8px}
+h1{font:600 22px var(--ff);margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.probtn{display:inline-flex;align-items:center;gap:6px;border:0;background:linear-gradient(135deg,#fff740,#ffd400);color:#1a1a1a;border-radius:999px;padding:8px 14px;font:600 16px var(--ff);cursor:pointer;white-space:nowrap}
+#auth{background:var(--bg);z-index:40;overflow-y:auto}
+#s1,#s2,#s3,#s4,#an,#ab{display:none}
+.box label{display:block;font-size:16px;color:var(--mut)}
+.box input:not([type=checkbox]){width:100%;box-sizing:border-box;margin:4px 0 12px;padding:11px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;font:inherit}
+.box input:focus{border-color:var(--ac)}
+.ck{display:flex!important;gap:8px;align-items:flex-start;color:var(--fg)!important}.ck input{margin-top:6px}
+.err{color:#ff8a65;font-size:16px;min-height:22px;margin:0 0 6px}
+#ok{font-size:19px;text-align:center}
+.ai div{margin:6px 0}
+.ft{list-style:none;padding:0;margin:0 0 10px}.ft li{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:16px}.ft svg{color:var(--ac);flex:none;margin-top:2px}
+.probtn:disabled{opacity:.7;cursor:default}
+svg{vertical-align:-3px}
+.it button:first-child svg{margin-right:6px}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1;padding:9px 6px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;font:inherit;font-size:16px;cursor:pointer}
+.tabs button.on{background:var(--ac);color:var(--acf);border-color:var(--ac)}
+#log{flex:1;overflow-y:auto;padding:8px 16px}
+.m{margin:10px 0;padding:10px 13px;border-radius:14px;max-width:92%;white-space:pre-wrap;word-wrap:break-word}
+.u{background:var(--ac);color:var(--acf);margin-left:auto}
+.a{background:var(--card);border:1px solid var(--bd)}
+.hint{color:var(--mut);text-align:center;margin:30px 10px;font-size:15px}
+pre{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--code);color:var(--codef);padding:12px;border-radius:10px;overflow-x:auto;font-size:13px;margin:8px 0;white-space:pre}
+.cp{float:right;font-family:inherit;font-size:14px;background:none;border:1px solid var(--bd);color:var(--codef);border-radius:6px;padding:2px 8px;cursor:pointer}
+form{display:flex;gap:8px;padding:10px 16px 14px}
+textarea{flex:1;resize:none;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:14px;padding:10px 12px;font:inherit;max-height:120px}
+#go{border:0;background:var(--ac);color:var(--acf);border-radius:14px;padding:0 18px;font:inherit;cursor:pointer}
+#go:disabled{opacity:.5}
+
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:15px;color:var(--mut)}
+.row button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+.row span{margin-left:auto}
+#panel,#wall,#acc,#auth{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;align-items:center;justify-content:center;padding:16px}
+.box{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:16px;padding:16px;width:100%;max-width:420px;max-height:80%;overflow-y:auto}
+.box h2{font:600 20px var(--ff);margin:0 0 10px}
+.it{display:flex;gap:6px;margin:6px 0}
+.it button:first-child{flex:1;text-align:left;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;padding:9px;font:inherit;font-size:16px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it button+button,.x{border:1px solid var(--bd);background:none;color:var(--mut);border-radius:10px;cursor:pointer;padding:0 10px}
+.pro{display:block;width:100%;margin:8px 0;padding:12px;border:0;border-radius:12px;background:var(--ac);color:var(--acf);font:inherit;cursor:pointer}
+.pro.alt{background:var(--card);color:var(--fg);border:1px solid var(--ac)}
+.sm{font-size:14px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><div class="brand"><img class="lg" alt="VEXA AI logo" src="data:image/png;base64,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"><h1>VEXA AI</h1></div><button id="pro" type="button" class="probtn">Pro Al</button></div>
+<div class="tabs" id="tabs">
+<button data-m="sohbet" class="on">Sohbet</button>
+<button data-m="kod">Kod Yaz</button>
+</div>
+<div class="row"><button id="hb" type="button">Sohbetlerim</button><button id="nb" type="button">Yeni sohbet</button><button id="uc" type="button">Hesabım</button><span id="cnt"></span></div>
+</header>
+<div id="panel"><div class="box"><h2>Kayıtlı sohbetler</h2><div id="list"></div><button class="pro alt" type="button" id="pc">Kapat</button></div></div>
+<div id="wall"><div class="box"><h2 id="wh">Sohbet hakkınız doldu</h2>
+<p id="wt"></p>
+<ul id="ft" class="ft"></ul>
+<button class="pro" type="button" data-d="30">Aylık Pro: 50 TL</button>
+<button class="pro" type="button" data-d="365">Yıllık Pro: 450 TL (150 TL tasarruf)</button>
+<button class="pro alt" type="button" id="wx" style="display:none">Pro’yu iptal et</button>
+<button class="pro alt" type="button" id="wc">Yarın tekrar gelirim</button>
+<p class="sm">Ödeme sistemi henüz bağlı değil; Pro düğmeleri şimdilik test amaçlı Pro’yu açar.</p></div></div>
+<div id="log"></div>
+<form id="f">
+<textarea id="q" rows="1" placeholder="Mesajınızı yazın…"></textarea>
+<button id="go" type="submit">Gönder</button>
+</form>
+<div id="acc"><div class="box"><h2>Hesabım</h2><div id="ai" class="ai"></div>
+<button class="pro alt" type="button" id="ao">Çıkış yap</button><button class="pro alt" type="button" id="acl">Kapat</button></div></div>
+<div id="auth" style="display:flex"><div class="box">
+<img id="alg" alt="VEXA AI" style="width:64px;height:64px;border-radius:14px;display:block;margin:0 auto 10px">
+<h2 id="ah" style="text-align:center">VEXA AI</h2>
+<p id="ap" class="sm" style="text-align:center">Yükleniyor…</p>
+<div id="s1"><label for="em">E-posta</label><input id="em" type="email" autocomplete="email" placeholder="ornek@mail.com"></div>
+<div id="sc" style="display:none"><label for="cd">Doğrulama kodu</label><input id="cd" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 haneli kod"><p id="cm" class="sm"></p><button class="pro alt" id="rs" type="button">Kodu tekrar gönder</button></div>
+<div id="s2"><label for="ad">Ad</label><input id="ad" autocomplete="given-name"><label for="sy">Soyad</label><input id="sy" autocomplete="family-name"></div>
+<div id="s3"><label for="dt">Doğum tarihi</label><input id="dt" type="date" autocomplete="bday"><label class="ck"><input type="checkbox" id="kv"><span>Kullanım koşullarını ve kişisel verilerimin işlenmesini kabul ediyorum.</span></label></div>
+<div id="s4"><p id="ok"></p></div>
+<p id="ae" class="err"></p>
+<button class="pro" id="an" type="button">Devam</button>
+<button class="pro alt" id="ab" type="button">Geri</button>
+</div></div>
+<script>
+const DAY=864e5, LIM=10, LS="ya_v1";
+let mode="sohbet", cur=null, chats=[], meta={ws:0,n:0,pro:0}, sample=null, busy=false, tm=null, scenes=[], st={}, acct=null, sess="";
+const $=id=>document.getElementById(id);
+const ICONS={
+check:'<path d="M5 12l5 5 9-10"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',
+chat:'<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/>',
+code:'<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
+video:'<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/>',
+crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5L3 8z"/>',
+star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/>',
+heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',
+bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zM4 19a2 2 0 0 1 2-2h13"/>',
+rocket:'<path d="M14 5c3-2 6-2 6-2s0 3-2 6l-6 6-4-4 6-6zM9 15l-3 3M5 19c0-3 1-4 3-5M5 19c3 0 4-1 5-3"/>',
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+music:'<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>'};
+function ico(n,z){const t=document.createElement("template");t.innerHTML='<svg viewBox="0 0 24 24" width="'+z+'" height="'+z+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[n]||ICONS.star)+'</svg>';return t.content.firstChild}
+const log=$("log"), q=$("q"), go=$("go");
+
+function lsGet(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(_){return{}}}
+function persist(c){
+ try{localStorage.setItem(LS,JSON.stringify({meta,chats,acct,sess}))}catch(_){}
+ if(!st.db)return;
+ try{
+  if(c)Promise.resolve(st.db.doc(st.base+"/c"+c.id).set(JSON.parse(JSON.stringify(c)))).catch(()=>{});
+  Promise.resolve(st.db.doc(st.base+"/meta").set(Object.assign({isMeta:true},meta))).catch(()=>{});
+  if(acct)Promise.resolve(st.db.doc(st.base+"/acct").set(Object.assign({isAcct:true},acct))).catch(()=>{});
+ }catch(_){}
+}
+async function initStore(){
+ const o=lsGet(); chats=o.chats||[]; meta=Object.assign(meta,o.meta||{}); acct=o.acct||null; sess=o.sess||"";
+ try{
+  const db=await claude.use("db"), user=await claude.use("user");
+  if(db&&user){
+   const id=await user.id(); st={db,base:"data/users/"+id};
+   const snap=await Promise.race([db.collection(st.base).get(),new Promise((_,r)=>setTimeout(r,8000))]);
+   if(snap&&snap.docs&&snap.docs.length){
+    const cs=[];let m=null,ac=null;
+    snap.docs.forEach(d=>{const v=JSON.parse(JSON.stringify(d.data()));if(v.isMeta)m=v;else if(v.isAcct)ac=v;else if(v.id)cs.push(v)});
+    if(cs.length||m||ac){chats=cs;if(m)meta=Object.assign(meta,m);if(ac)acct=ac}
+   }
+  }
+ }catch(_){}
+ chats=chats.filter(c=>c.mode!=="video");cnt();gate();
+}
+const isPro=()=>meta.pro>Date.now();
+const fresh=()=>Date.now()-meta.ws>=DAY;
+const left=()=>fresh()?LIM:Math.max(0,LIM-meta.n);
+const canNew=()=>isPro()||left()>0;
+function cnt(){
+ const c=$("cnt"),b=$("pro");c.textContent="";b.textContent="";
+ if(isPro()){c.append(ico("crown",14)," Pro");b.append(ico("crown",16)," Pro Aktif");b.disabled=false}
+ else{c.textContent="Kalan sohbet: "+left()+"/"+LIM;b.append(ico("crown",16)," Pro Al");b.disabled=false}
+}
+function startChat(text){
+ if(!isPro()&&fresh()){meta.ws=Date.now();meta.n=0}
+ meta.n++;
+ const c={id:Date.now().toString(36),mode,title:text.slice(0,40),msgs:[]};
+ chats.unshift(c);persist(c);cnt();return c;
+}
+function wmode(a){document.querySelectorAll("#wall [data-d]").forEach(b=>b.style.display=a?"none":"block");$("wx").style.display=a?"block":"none"}
+function proInfo(){
+ wmode(true);$("wh").textContent="Pro aktif";$("wc").textContent="Kapat";
+ $("wt").textContent="Pro avantajlarınız "+new Date(meta.pro).toLocaleDateString("tr-TR")+" tarihine kadar geçerli:";
+ $("wall").style.display="flex";
+}
+function wall(buy){wmode(false);
+ const ms=Math.max(0,meta.ws+DAY-Date.now()),h=Math.floor(ms/36e5),m=Math.ceil(ms%36e5/6e4);
+ if(buy){$("wh").textContent="Pro’ya geç";$("wt").textContent="Sınırsız sohbet aç, bekleme süresi olmasın.";$("wc").textContent="Kapat"}
+ else{$("wh").textContent="Sohbet hakkınız doldu";$("wc").textContent="Yarın tekrar gelirim";
+ $("wt").textContent="Ücretsiz planda "+LIM+" sohbet açabilirsiniz. Yeni sohbet için "+h+" saat "+m+" dakika bekleyin ya da Pro’ya geçin."}
+ $("wall").style.display="flex";
+}
+$("wc").onclick=()=>$("wall").style.display="none";
+$("wx").onclick=()=>{meta.pro=0;persist();cnt();$("wall").style.display="none"};
+$("wall").onclick=e=>{if(e.target.dataset.d){meta.pro=Date.now()+e.target.dataset.d*DAY;persist();cnt();$("wall").style.display="none"}};
+
+const SYS={
+ sohbet:"Sen VEXA AI adlı, yardımsever bir yapay zeka asistanısın. Her zaman Türkçe, açık ve samimi cevap ver.",
+ kod:"Sen VEXA AI adlı uzman bir yazılım geliştiricisin. Açıklamaları Türkçe yaz; kodu ``` ile başlayan kod bloklarında ver, yorum satırları da Türkçe olsun. Kısa ve çalışan kod yaz."
+};
+const HINT={
+ sohbet:"Merhaba! Bana istediğinizi sorabilirsiniz.",
+ kod:"Ne tür bir kod istediğinizi yazın. Örnek: “Python ile hesap makinesi yaz”."
+};
+function hint(){log.innerHTML="";const d=document.createElement("div");d.className="hint";const g=document.createElement("img");g.src=document.querySelector(".lg").src;g.alt="VEXA AI";g.style.cssText="width:96px;height:96px;border-radius:20px;display:block;margin:0 auto 14px";d.append(g,HINT[mode]);log.appendChild(d)}
+function tabs(){document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.m===mode))}
+hint();
+$("tabs").onclick=e=>{
+ const b=e.target.closest("button"); if(!b||busy)return;
+ mode=b.dataset.m; cur=null; tabs(); hint();
+};
+$("nb").onclick=()=>{if(busy)return;cur=null;hint();if(!canNew())wall()};
+$("hb").onclick=()=>{
+ const l=$("list");l.innerHTML="";
+ if(!chats.length){const p=document.createElement("p");p.className="sm";p.textContent="Henüz kayıtlı sohbet yok.";l.appendChild(p)}
+ chats.forEach(c=>{
+  const r=document.createElement("div");r.className="it";
+  const o=document.createElement("button");o.type="button";o.append(ico({sohbet:"chat",kod:"code"}[c.mode],16),c.title);
+  o.onclick=()=>{if(!busy){openChat(c);$("panel").style.display="none"}};
+  const x=document.createElement("button");x.type="button";x.appendChild(ico("x",14));
+  x.onclick=()=>{chats=chats.filter(k=>k!==c);if(cur===c){cur=null;hint()}persist();
+   if(st.db)try{Promise.resolve(st.db.doc(st.base+"/c"+c.id).delete()).catch(()=>{})}catch(_){}
+   $("hb").click()};
+  r.append(o,x);l.appendChild(r);
+ });
+ $("panel").style.display="flex";
+};
+$("pc").onclick=()=>$("panel").style.display="none";
+function openChat(c){
+ cur=c;mode=c.mode;tabs();log.innerHTML="";
+ c.msgs.forEach(m=>{
+  if(m.role==="user")add("u",m.content);
+  else{const el=add("a","");render(el,m.content);}
+ });
+}
+
+function render(el,text){
+ el.textContent="";
+ text.split(/```/).forEach((part,i)=>{
+  if(i%2===0){ if(part.trim()) el.appendChild(document.createTextNode(part.replace(/^\n+|\n+$/g,""))); return; }
+  const code=part.replace(/^[^\n]*\n/,"");
+  const pre=document.createElement("pre");
+  const cp=document.createElement("button");cp.type="button";cp.className="cp";cp.textContent="Kopyala";
+  cp.onclick=()=>{try{navigator.clipboard.writeText(code);cp.textContent="Kopyalandı"}catch(_){cp.textContent="Kopyalanamadı"}};
+  pre.appendChild(cp);pre.appendChild(document.createTextNode(code.replace(/\n+$/,"")));
+  el.appendChild(pre);
+ });
+}
+function add(cls,text){
+ const h=log.querySelector(".hint"); if(h)h.remove();
+ const d=document.createElement("div");d.className="m "+cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;
+}
+async function getSample(){
+ if(sample)return sample;
+ try{sample=await claude.use("sample")}catch(_){sample=null}
+ return sample;
+}
+function err(el,e){
+ const c=e&&e.code;
+ el.textContent = c==="not_granted" ? "Yapay zeka erişimine izin verilmedi. Sayfayı yenileyip izin verebilirsiniz."
+  : c==="rate_limited" ? "Çok fazla istek gönderildi, lütfen biraz bekleyin."
+  : "Bir hata oluştu, lütfen tekrar deneyin.";
+}
+
+$("f").onsubmit=async e=>{
+ e.preventDefault();
+ if(!acct||sess!==acct.email){gate();return}
+ const text=q.value.trim(); if(!text||busy)return;
+ if(!cur){ if(!canNew()){wall();return} cur=startChat(text) }
+ const c=cur;
+ q.value=""; busy=true; go.disabled=true;
+ add("u",text);
+ const out=add("a","Düşünüyorum…");
+ const s=await getSample();
+ if(!s){out.textContent="Yapay zeka bu görünümde kullanılamıyor. Sayfayı claude.ai üzerinden açın.";busy=false;go.disabled=false;return}
+ try{
+  {
+   const msgs=c.msgs.concat([{role:"user",content:text}]).map((m,i)=>({role:m.role,content:i===0?SYS[mode]+(isPro()?" Yanıtı kullanıcının isteğine tam uyacak şekilde, ayrıntılı ve doğru yaz.":"")+"\n\n"+m.content:m.content}));
+   const r=await s(msgs,{cache:false,modelTier:isPro()?"quick":"default",onText:({text:t})=>{render(out,t);log.scrollTop=log.scrollHeight}});
+   render(out,r.text); c.msgs.push({role:"user",content:text},{role:"assistant",content:r.text});
+  }
+  persist(c);
+ }catch(x){ err(out,x); }
+ busy=false; go.disabled=false; log.scrollTop=log.scrollHeight;
+};
+q.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("f").requestSubmit()}});
+$("hb").prepend(ico("menu",16));$("nb").prepend(ico("plus",16));
+$("pro").onclick=()=>{isPro()?proInfo():wall(true)};
+["Çok hızlı cevaplar","Daha uygun, ayrıntılı yanıtlar","Sınırsız sohbet","Bekleme süresi yok"].forEach(t=>{const l=document.createElement("li");l.append(ico("check",16),t);$("ft").appendChild(l)});
+$("uc").prepend(ico("user",16));
+const API_URL="https://vexa-ai-yz3b.onrender.com"; // sunucu adresini buraya yaz, örn. "https://api.siteadresin.com"
+let am="new", step=1, D={}, vm=false, cool=0, ct=null;
+const EM=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function gate(){
+ if(acct&&sess===acct.email){$("auth").style.display="none";return}
+ $("auth").style.display="flex";$("alg").src=document.querySelector(".lg").src;
+ am=acct?"login":"new";step=1;vm=false;draw();
+}
+function draw(){
+ ["s1","s2","s3","s4"].forEach((k,i)=>$(k).style.display=(i+1===step)?"block":"none");
+ $("ae").textContent="";$("an").style.display="block";
+ $("sc").style.display=(am==="new"&&vm)?"block":"none";
+ if(am==="new"&&vm)$("s1").style.display="none";
+ $("ab").style.display=(am==="new"&&((step>1&&step<4)||vm))?"block":"none";
+ if(am==="login"){
+  $("ah").textContent="Tekrar hoş geldin";
+  $("ap").textContent="Kayıtlı e-posta: "+acct.email.replace(/^(.).*(@.*)$/,"$1***$2");
+  $("an").textContent="Giriş yap";
+ }else{
+  $("ah").textContent=step===4?"Hesabın oluşturuldu":"Hesap oluştur";
+  $("ap").textContent=step===4?"":"Adım "+step+"/3 · "+["E-posta","Adın","Doğum tarihi"][step-1];
+  $("an").textContent=vm?"Doğrula":step===3?"Hesabı oluştur":step===4?"VEXA AI’yi kullan":"Devam";
+  if(vm){$("ap").textContent="Adım 1/3 · E-posta doğrulama";$("cm").textContent=D.email+" adresine 6 haneli bir kod gönderdik. Gelen kutunu ve spam klasörünü kontrol et."}
+  if(step===4)$("ok").textContent="Hoş geldin, "+D.ad+"! Hesabın hazır. "+D.email+" adresiyle giriş yapabilirsin.";
+ }
+}
+async function api(path,body){
+ if(!API_URL)throw{m:"Sunucu adresi ayarlanmamış (API_URL)."};
+ let r,j;
+ try{r=await fetch(API_URL.replace(/\/$/,"")+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});j=await r.json()}
+ catch(_){throw{m:"Sunucuya ulaşılamadı. İnternetini kontrol edip tekrar dene."}}
+ if(!r.ok)throw{m:({invalid_email:"Geçerli bir e-posta adresi yaz.",wait:"Yeni kod için "+(j.retryAfter||60)+" saniye bekle.",too_many:"Çok fazla deneme yaptın. Daha sonra tekrar dene.",mail_failed:"E-posta gönderilemedi. Biraz sonra tekrar dene.",expired:"Kodun süresi doldu. Yeni kod iste.",locked:"Çok fazla yanlış deneme. Yeni kod iste.",invalid:"Kod yanlış."+(j.left!=null?" Kalan deneme: "+j.left:"")})[j.error]||"Bir hata oluştu.",c:j.retryAfter}
+ return j;
+}
+function coolDown(n){
+ clearInterval(ct);cool=n;const b=$("rs");
+ const t=()=>{b.disabled=cool>0;b.textContent=cool>0?"Tekrar gönder ("+cool+")":"Kodu tekrar gönder";if(cool<=0)clearInterval(ct);cool--};
+ t();ct=setInterval(t,1000);
+}
+async function sendCode(){
+ const e=$("ae");$("an").disabled=true;
+ try{await api("/api/send-code",{email:D.email});vm=true;$("cd").value="";coolDown(60);draw()}
+ catch(x){e.textContent=x.m;if(x.c){vm=true;coolDown(x.c);draw();e.textContent=x.m}}
+ $("an").disabled=false;
+}
+$("rs").onclick=async()=>{
+ const e=$("ae");e.textContent="";$("rs").disabled=true;
+ try{await api("/api/send-code",{email:D.email});coolDown(60);e.textContent="Yeni kod gönderildi."}
+ catch(x){e.textContent=x.m;coolDown(x.c||5)}
+};
+$("dt").max=new Date().toISOString().slice(0,10);
+$("ab").onclick=()=>{if(vm){vm=false;D.vtoken="";$("cd").value="";draw();return}if(step>1){step--;draw()}};
+$("an").onclick=async()=>{
+ const e=$("ae");e.textContent="";
+ const em=$("em").value.trim().toLowerCase();
+ if(am==="login"){
+  if(em!==acct.email){e.textContent="Bu e-posta ile kayıtlı hesap bulunamadı.";return}
+  sess=acct.email;persist();gate();return;
+ }
+ if(vm){
+  const c=$("cd").value.trim();
+  if(!/^\d{6}$/.test(c)){e.textContent="6 haneli kodu yaz.";return}
+  $("an").disabled=true;
+  try{const j=await api("/api/verify-code",{email:D.email,code:c});D.vtoken=j.token;vm=false;step=2}
+  catch(x){e.textContent=x.m;$("an").disabled=false;return}
+  $("an").disabled=false;
+ }else if(step===1){if(!EM.test(em)){e.textContent="Geçerli bir e-posta adresi yaz.";return}D.email=em;await sendCode();return}
+ else if(step===2){
+  const a=$("ad").value.trim(),b=$("sy").value.trim();
+  if(a.length<2||b.length<2){e.textContent="Adını ve soyadını yaz.";return}
+  D.ad=a;D.soyad=b;step=3;
+ }else if(step===3){
+  const v=$("dt").value,d=new Date(v),n=new Date();
+  if(!v||isNaN(d)){e.textContent="Doğum tarihini seç.";return}
+  let age=n.getFullYear()-d.getFullYear();
+  if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))age--;
+  if(d>n||age>120){e.textContent="Geçerli bir doğum tarihi seç.";return}
+  if(age<13){e.textContent="VEXA AI’yi kullanmak için en az 13 yaşında olmalısın.";return}
+  if(!$("kv").checked){e.textContent="Devam etmek için koşulları kabul etmelisin.";return}
+  acct={email:D.email,ad:D.ad,soyad:D.soyad,dogum:v,verified:true,created:Date.now()};sess=acct.email;persist();step=4;
+ }else{gate();return}
+ draw();
+};
+$("uc").onclick=()=>{
+ if(!acct)return;const l=$("ai");l.textContent="";
+ [["Ad Soyad",acct.ad+" "+acct.soyad],["E-posta",acct.email],["Doğum tarihi",new Date(acct.dogum).toLocaleDateString("tr-TR")]].forEach(r=>{const d=document.createElement("div");d.textContent=r[0]+": "+r[1];l.appendChild(d)});
+ $("acc").style.display="flex";
+};
+$("acl").onclick=()=>$("acc").style.display="none";
+$("ao").onclick=()=>{sess="";persist();cur=null;hint();$("acc").style.display="none";gate()};
+initStore();
+
+</script>
+</body>
+</html>
