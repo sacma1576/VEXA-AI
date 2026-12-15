@@ -44,6 +44,7 @@ app.use((req, res, next) => {
 });
 
 app.get("/health", (_, res) => res.json({ ok: true }));
+app.get("/", (_, res) => res.sendFile(require("path").join(__dirname, "index.html")));
 
 app.post("/api/send-code", async (req, res) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
@@ -97,3 +98,4 @@ app.post("/api/verify-code", (req, res) => {
 });
 
 app.listen(PORT, () => console.log("VEXA mail sunucusu çalışıyor: " + PORT));
+                    
