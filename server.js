@@ -98,4 +98,3 @@ app.post("/api/verify-code", (req, res) => {
 });
 
 app.listen(PORT, () => console.log("VEXA mail sunucusu çalışıyor: " + PORT));
-                    
